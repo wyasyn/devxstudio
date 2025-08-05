@@ -69,6 +69,17 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'contact-submissions': ContactSubmission;
+    categories: Category;
+    posts: Post;
+    comments: Comment;
+    tags: Tag;
+    projects: Project;
+    'site-settings': SiteSetting;
+    pages: Page;
+    services: Service;
+    skills: Skill;
+    'contact-info': ContactInfo;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -77,6 +88,17 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'contact-submissions': ContactSubmissionsSelect<false> | ContactSubmissionsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    comments: CommentsSelect<false> | CommentsSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    skills: SkillsSelect<false> | SkillsSelect<true>;
+    'contact-info': ContactInfoSelect<false> | ContactInfoSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -84,8 +106,12 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-config': SiteConfig;
+  };
+  globalsSelect: {
+    'site-config': SiteConfigSelect<false> | SiteConfigSelect<true>;
+  };
   locale: null;
   user: User & {
     collection: 'users';
@@ -119,6 +145,8 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  name: string;
+  role: 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -143,7 +171,13 @@ export interface User {
  */
 export interface Media {
   id: string;
+  /**
+   * Alternative text for accessibility
+   */
   alt: string;
+  caption?: string | null;
+  photographer?: string | null;
+  license?: ('All Rights Reserved' | 'Creative Commons' | 'Public Domain' | 'Fair Use') | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -155,6 +189,546 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    feature?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-submissions".
+ */
+export interface ContactSubmission {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  /**
+   * Hex color code for category badge
+   */
+  color?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Manage blog posts and articles
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: string;
+  title: string;
+  /**
+   * Auto-generated from title
+   */
+  slug: string;
+  status: 'draft' | 'published' | 'archived';
+  publishedAt?: string | null;
+  /**
+   * This will be used in post previews and meta descriptions
+   */
+  excerpt: string;
+  /**
+   * Main image for the post (recommended: 1200x630px)
+   */
+  featuredImage: string | Media;
+  category: string | Category;
+  tags?: (string | Tag)[] | null;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  author: string | User;
+  likes?: number | null;
+  views?: number | null;
+  /**
+   * Estimated reading time in minutes
+   */
+  readingTime?: number | null;
+  relatedPosts?: (string | Post)[] | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    keywords?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Manage tags for categorizing content
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: string;
+  name: string;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Manage blog post comments
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments".
+ */
+export interface Comment {
+  id: string;
+  post: string | Post;
+  /**
+   * Leave empty for top-level comment
+   */
+  parentComment?: (string | null) | Comment;
+  author: {
+    name: string;
+    /**
+     * Email will not be displayed publicly
+     */
+    email: string;
+    website?: string | null;
+    /**
+     * Indicates if comment is from a registered user
+     */
+    isRegisteredUser?: boolean | null;
+  };
+  message: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  status: 'pending' | 'approved' | 'spam' | 'rejected';
+  /**
+   * Internal notes for moderation (not visible to public)
+   */
+  moderationNotes?: string | null;
+  likes?: number | null;
+  metadata?: {
+    /**
+     * IP address for spam prevention
+     */
+    ipAddress?: string | null;
+    /**
+     * Browser information
+     */
+    userAgent?: string | null;
+    flaggedAsSpam?: boolean | null;
+    /**
+     * Number of times this comment was reported
+     */
+    reportCount?: number | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Manage your portfolio projects
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: string;
+  title: string;
+  slug: string;
+  /**
+   * Brief description for project cards and previews
+   */
+  description: string;
+  /**
+   * Full project details, process, and outcomes
+   */
+  longDescription?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Main image displayed on project cards
+   */
+  featuredImage: string | Media;
+  gallery?:
+    | {
+        image: string | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  technologies?:
+    | {
+        name: string;
+        category?: ('frontend' | 'backend' | 'database' | 'devops' | 'design' | 'mobile' | 'other') | null;
+        id?: string | null;
+      }[]
+    | null;
+  category:
+    | 'web-development'
+    | 'mobile-app'
+    | 'desktop-app'
+    | 'ui-ux-design'
+    | 'ecommerce'
+    | 'api-development'
+    | 'data-visualization'
+    | 'machine-learning'
+    | 'other';
+  status: 'in-progress' | 'completed' | 'on-hold' | 'archived';
+  /**
+   * Display this project prominently on the homepage
+   */
+  featured?: boolean | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  /**
+   * Client name or personal project
+   */
+  client?: string | null;
+  /**
+   * e.g., Full Stack Developer, UI Designer, etc.
+   */
+  role?: string | null;
+  /**
+   * Number of people who worked on this project
+   */
+  teamSize?: number | null;
+  links?: {
+    liveUrl?: string | null;
+    githubUrl?: string | null;
+    caseStudyUrl?: string | null;
+  };
+  challenges?:
+    | {
+        challenge: string;
+        solution?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  achievements?:
+    | {
+        achievement: string;
+        /**
+         * e.g., "50% performance improvement", "10k+ users"
+         */
+        metric?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  testimonial?: {
+    quote?: string | null;
+    author?: string | null;
+    authorTitle?: string | null;
+    authorImage?: (string | null) | Media;
+  };
+  /**
+   * Custom title for search engines
+   */
+  seoTitle?: string | null;
+  /**
+   * Meta description for search engines
+   */
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Global settings for the site
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: string;
+  title: string;
+  hero: {
+    title: string;
+    subtitle?: string | null;
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: string;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    heroImages: {
+      /**
+       * Main hero image for the homepage
+       */
+      heroImage: string | Media;
+    };
+    ctaButton?: {
+      text?: string | null;
+      link?: string | null;
+    };
+  };
+  companyInfo?: {
+    vision?: {
+      root: {
+        type: string;
+        children: {
+          type: string;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    mission?: {
+      root: {
+        type: string;
+        children: {
+          type: string;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    motto?: string | null;
+    companyLogo?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: string;
+  title: string;
+  /**
+   * URL slug for this page (e.g., about-us, contact)
+   */
+  slug: string;
+  pageType: 'about' | 'contact' | 'general';
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  featuredImage?: (string | null) | Media;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: string;
+  title: string;
+  slug: string;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Brief description for cards/previews
+   */
+  shortDescription?: string | null;
+  serviceImage: string | Media;
+  /**
+   * Icon for service cards (SVG recommended)
+   */
+  icon?: (string | null) | Media;
+  features?:
+    | {
+        feature: string;
+        id?: string | null;
+      }[]
+    | null;
+  pricing?: {
+    startingPrice?: number | null;
+    currency?: string | null;
+    /**
+     * e.g., "Starting from" or "Custom quote"
+     */
+    pricingNote?: string | null;
+  };
+  isActive?: boolean | null;
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills".
+ */
+export interface Skill {
+  id: string;
+  name: string;
+  category: 'design' | 'development' | 'marketing' | 'strategy' | 'other';
+  /**
+   * Icon representing this skill (SVG recommended)
+   */
+  icon: string | Media;
+  /**
+   * Percentage for progress bars
+   */
+  proficiencyLevel?: number | null;
+  description?: string | null;
+  isActive?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-info".
+ */
+export interface ContactInfo {
+  id: string;
+  title: string;
+  officeAddress?: {
+    street?: string | null;
+    city?: string | null;
+    state?: string | null;
+    zipCode?: string | null;
+    country?: string | null;
+  };
+  contactMethods?:
+    | {
+        type: 'phone' | 'email' | 'whatsapp' | 'skype';
+        value: string;
+        /**
+         * e.g., "Main Office", "Sales Team"
+         */
+        label?: string | null;
+        isPrimary?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  socialMedia?:
+    | {
+        platform: 'facebook' | 'twitter' | 'linkedin' | 'instagram' | 'youtube' | 'behance' | 'dribbble';
+        url: string;
+        isActive?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  businessHours?:
+    | {
+        day: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+        /**
+         * e.g., 9:00 AM
+         */
+        openTime?: string | null;
+        /**
+         * e.g., 6:00 PM
+         */
+        closeTime?: string | null;
+        isClosed?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -170,6 +744,50 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'contact-submissions';
+        value: string | ContactSubmission;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'comments';
+        value: string | Comment;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: string | Tag;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: string | Project;
+      } | null)
+    | ({
+        relationTo: 'site-settings';
+        value: string | SiteSetting;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: string | Service;
+      } | null)
+    | ({
+        relationTo: 'skills';
+        value: string | Skill;
+      } | null)
+    | ({
+        relationTo: 'contact-info';
+        value: string | ContactInfo;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -218,6 +836,8 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -241,6 +861,9 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  caption?: T;
+  photographer?: T;
+  license?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -252,6 +875,340 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        feature?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-submissions_select".
+ */
+export interface ContactSubmissionsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  message?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  color?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  status?: T;
+  publishedAt?: T;
+  excerpt?: T;
+  featuredImage?: T;
+  category?: T;
+  tags?: T;
+  content?: T;
+  author?: T;
+  likes?: T;
+  views?: T;
+  readingTime?: T;
+  relatedPosts?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        keywords?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments_select".
+ */
+export interface CommentsSelect<T extends boolean = true> {
+  post?: T;
+  parentComment?: T;
+  author?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        website?: T;
+        isRegisteredUser?: T;
+      };
+  message?: T;
+  status?: T;
+  moderationNotes?: T;
+  likes?: T;
+  metadata?:
+    | T
+    | {
+        ipAddress?: T;
+        userAgent?: T;
+        flaggedAsSpam?: T;
+        reportCount?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  longDescription?: T;
+  featuredImage?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  technologies?:
+    | T
+    | {
+        name?: T;
+        category?: T;
+        id?: T;
+      };
+  category?: T;
+  status?: T;
+  featured?: T;
+  startDate?: T;
+  endDate?: T;
+  client?: T;
+  role?: T;
+  teamSize?: T;
+  links?:
+    | T
+    | {
+        liveUrl?: T;
+        githubUrl?: T;
+        caseStudyUrl?: T;
+      };
+  challenges?:
+    | T
+    | {
+        challenge?: T;
+        solution?: T;
+        id?: T;
+      };
+  achievements?:
+    | T
+    | {
+        achievement?: T;
+        metric?: T;
+        id?: T;
+      };
+  testimonial?:
+    | T
+    | {
+        quote?: T;
+        author?: T;
+        authorTitle?: T;
+        authorImage?: T;
+      };
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  title?: T;
+  hero?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        intro?: T;
+        heroImages?:
+          | T
+          | {
+              heroImage?: T;
+            };
+        ctaButton?:
+          | T
+          | {
+              text?: T;
+              link?: T;
+            };
+      };
+  companyInfo?:
+    | T
+    | {
+        vision?: T;
+        mission?: T;
+        motto?: T;
+        companyLogo?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  pageType?: T;
+  content?: T;
+  featuredImage?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  shortDescription?: T;
+  serviceImage?: T;
+  icon?: T;
+  features?:
+    | T
+    | {
+        feature?: T;
+        id?: T;
+      };
+  pricing?:
+    | T
+    | {
+        startingPrice?: T;
+        currency?: T;
+        pricingNote?: T;
+      };
+  isActive?: T;
+  featured?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills_select".
+ */
+export interface SkillsSelect<T extends boolean = true> {
+  name?: T;
+  category?: T;
+  icon?: T;
+  proficiencyLevel?: T;
+  description?: T;
+  isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-info_select".
+ */
+export interface ContactInfoSelect<T extends boolean = true> {
+  title?: T;
+  officeAddress?:
+    | T
+    | {
+        street?: T;
+        city?: T;
+        state?: T;
+        zipCode?: T;
+        country?: T;
+      };
+  contactMethods?:
+    | T
+    | {
+        type?: T;
+        value?: T;
+        label?: T;
+        isPrimary?: T;
+        id?: T;
+      };
+  socialMedia?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        isActive?: T;
+        id?: T;
+      };
+  businessHours?:
+    | T
+    | {
+        day?: T;
+        openTime?: T;
+        closeTime?: T;
+        isClosed?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -284,6 +1241,105 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-config".
+ */
+export interface SiteConfig {
+  id: string;
+  siteName: string;
+  siteUrl: string;
+  defaultSEO?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    metaImage?: (string | null) | Media;
+  };
+  analytics?: {
+    googleAnalyticsId?: string | null;
+    facebookPixelId?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-config_select".
+ */
+export interface SiteConfigSelect<T extends boolean = true> {
+  siteName?: T;
+  siteUrl?: T;
+  defaultSEO?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        metaImage?: T;
+      };
+  analytics?:
+    | T
+    | {
+        googleAnalyticsId?: T;
+        facebookPixelId?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageBlockType".
+ */
+export interface ImageBlockType {
+  /**
+   * Select an image to display in the blog post
+   */
+  image: string | Media;
+  /**
+   * Optional caption that appears below the image
+   */
+  caption?: string | null;
+  /**
+   * Alternative text for accessibility (required for SEO)
+   */
+  altText: string;
+  /**
+   * Choose the display size of the image
+   */
+  size?: ('small' | 'medium' | 'large' | 'full') | null;
+  /**
+   * Image alignment within the content
+   */
+  alignment?: ('left' | 'center' | 'right') | null;
+  /**
+   * Allow users to click to view larger version
+   */
+  enableLightbox?: boolean | null;
+  /**
+   * Optional: Make the image clickable
+   */
+  link?: {
+    type?: ('none' | 'internal' | 'external') | null;
+    internalLink?: {
+      relationTo: 'posts';
+      value: string | Post;
+    } | null;
+    externalLink?: string | null;
+    /**
+     * Open link in a new tab/window
+     */
+    openInNewTab?: boolean | null;
+  };
+  /**
+   * Control spacing around the image
+   */
+  spacing?: {
+    marginTop?: ('none' | 'small' | 'medium' | 'large') | null;
+    marginBottom?: ('none' | 'small' | 'medium' | 'large') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
