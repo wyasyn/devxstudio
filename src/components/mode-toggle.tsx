@@ -13,7 +13,7 @@ export function ModeToggle() {
     <Button
       variant="outline"
       size="icon"
-      className="relative h-8 w-8 rounded-full p-0 cursor-pointer"
+      className="relative h-8 w-8 rounded-full p-0 cursor-pointer  bg-background/15"
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       aria-label="Toggle theme"
     >
